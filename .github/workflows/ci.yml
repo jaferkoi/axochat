@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+
+      - name: Install flake8
+        run: |
+          pip install --upgrade pip
+          # Ставим ТОЛЬКО flake8-стек, без Django и тестов
+          pip install -r requirements/flake8.txt
+
+      - name: Lint with flake8
+        run: flake8 .
+
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+
+      - name: Install dependencies
+        run: |
+          pip install --upgrade pip
+          # Тут уже всё: Django, Channels, Black, flake8 и т.д.
+          pip install -r requirements/test.txt
+
+      - name: Check formatting with Black
+        run: black --check .
+
+      - name: Run tests
+        run: python manage.py test

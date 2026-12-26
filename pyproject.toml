@@ -1,0 +1,20 @@
+[tool.black]
+line-length = 79
+target-version = ['py310']
+
+[tool.flake8]
+max-line-length = 79
+extend-ignore = ["W503"]
+exclude = [
+    "venv",
+    ".venv",
+    ".git",
+    "__pycache__",
+    "*/migrations/*",
+    "*/manage.py",
+    ".venv-lint",
+    ".venv-test",
+]
+inline-quotes = "double"
+multiline-quotes = "double"
+docstring-quotes = "double"
