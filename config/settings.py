@@ -81,7 +81,7 @@ AUTH_PASSWORD_VALIDATORS = [
 
 LANGUAGE_CODE = "ru-ru"
 
-TIME_ZONE = "Moscow"
+TIME_ZONE = "Europe/Moscow"
 
 USE_I18N = True
 
@@ -97,3 +97,7 @@ MAILERS = {
 }
 
 AUTH_USER_MODEL = "users.CustomUser"
+
+LOGIN_URL = "users:login"
+LOGIN_REDIRECT_URL = "users:profile"
+LOGOUT_REDIRECT_URL = "users:login"

@@ -1,8 +1,10 @@
 import shutil
 import tempfile
+import io
+from PIL import Image
 
-from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.contrib.auth import get_user_model
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
@@ -10,6 +12,17 @@ from users.forms import ProfileForm
 from users.models import Profile
 
 User = get_user_model()
+
+
+def make_test_image():
+    """Настоящий PNG: ImageField проверяет файл через Pillow."""
+    buffer = io.BytesIO()
+    Image.new("RGB", (1, 1), "red").save(buffer, format="PNG")
+    return SimpleUploadedFile(
+        "a.png",
+        buffer.getvalue(),
+        content_type="image/png",
+    )
 
 
 class ProfileSignalTests(TestCase):
@@ -60,11 +73,11 @@ class ProfileViewTests(TestCase):
 
     def test_rejects_too_long_bio(self):
         self.client.force_login(self.user)
-        # bio max_length=500 — пробуем 1000 символов
+        old_bio = Profile.objects.get(user=self.user).bio
         response = self.client.post(self.url, {"bio": "x" * 1000})
         self.assertEqual(response.status_code, 200)  # форма с ошибками
         profile = Profile.objects.get(user=self.user)
-        self.assertEqual(profile.bio, "")  # ничего не сохранилось
+        self.assertEqual(profile.bio, old_bio)  # значение не изменилось
 
     def test_profile_exists_after_login(self):
         # страховка: даже если сигнал не сработал,
@@ -74,8 +87,20 @@ class ProfileViewTests(TestCase):
         self.assertEqual(profile.user, self.user)
 
 
-@override_settings(MEDIA_ROOT=tempfile.mkdtemp())
 class ProfileAvatarTests(TestCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.media_root = tempfile.mkdtemp()
+        cls._media_override = override_settings(MEDIA_ROOT=cls.media_root)
+        cls._media_override.enable()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls._media_override.disable()
+        shutil.rmtree(cls.media_root, ignore_errors=True)
+        super().tearDownClass()
+
     def setUp(self):
         self.user = User.objects.create_user(
             username="tester",
@@ -83,25 +108,16 @@ class ProfileAvatarTests(TestCase):
         )
         self.url = reverse("users:profile")
 
-    def tearDown(self):
-        # удаляем временные загруженные файлы
-        shutil.rmtree(
-            self._override_settings.__class__ and None,
-            ignore_errors=True,
-        )
-        shutil.rmtree(tempfile.gettempdir(), ignore_errors=True)
-
     def test_upload_avatar(self):
         self.client.force_login(self.user)
-        avatar = SimpleUploadedFile(
-            "a.png",
-            b"\x89PNG fake",
-            content_type="image/png",
-        )
         response = self.client.post(
             self.url,
-            {"bio": "С картинкой", "avatar": avatar},
+            {"bio": "С картинкой", "avatar": make_test_image()},
         )
+        if response.status_code == 200 and response.context:
+            form = response.context["form"]
+            self.fail(f"Форма не прошла валидацию: {form.errors}")
+
         profile = Profile.objects.get(user=self.user)
         self.assertTrue(profile.avatar)
         self.assertRedirects(response, self.url)

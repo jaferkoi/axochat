@@ -51,7 +51,7 @@ class Profile(models.Model):
     bio = models.CharField(
         max_length=150,
         blank=True,
-        default="Пользоователь поленился написать о себе :<",
+        default="Пользователь поленился написать о себе :<",
         verbose_name="о себе",
     )
     avatar = models.ImageField(
