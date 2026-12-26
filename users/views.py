@@ -32,10 +32,18 @@ def profile(request):
         form = ProfileForm(request.POST, request.FILES, instance=profile)
         if form.is_valid():
             form.save()
+            messages.success(request, "Профиль сохранён!")
             return redirect("users:profile")
 
     form = ProfileForm(instance=profile)
-    return render(request, "users/profile.html", {"form": form})
+    return render(
+        request,
+        "users/profile.html",
+        {
+            "form": form,
+            "profile": profile,
+        },
+    )
 
 
 class LoginView(AuthLoginView):

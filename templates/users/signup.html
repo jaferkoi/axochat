@@ -3,13 +3,40 @@
 {% block title %}Регистрация — AxoChat{% endblock %}
 
 {% block content %}
-<h1>Регистрация</h1>
+<div class="auth-wrap">
+    <div class="auth-card card-axo">
+        <div class="card-body p-4 p-md-5">
+            <div class="text-center mb-4">
+                <span class="pill-badge mb-3">Новый игрок</span>
+                <h3 class="auth-title">Создать аккаунт</h3>
+                <p class="auth-subtitle mb-0">Добро пожаловать в AxoChat!</p>
+            </div>
 
-<form method="post">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit">Зарегистрироваться</button>
-</form>
+            <form method="post" novalidate>
+                {% csrf_token %}
 
-<p>Уже есть аккаунт? <a href="{% url 'users:login' %}">Войти</a></p>
+                {% for field in form %}
+                    <div class="mb-3">
+                        <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.help_text %}
+                            <div class="form-text">{{ field.help_text|safe }}</div>
+                        {% endif %}
+                        {% for error in field.errors %}
+                            <div class="field-error">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+
+                <button type="submit" class="btn-axo w-100 py-3 mt-2">
+                    Зарегистрироваться
+                </button>
+            </form>
+
+            <p class="auth-footer">
+                Уже есть аккаунт? <a href="{% url 'users:login' %}" class="link-axo">Войти</a>
+            </p>
+        </div>
+    </div>
+</div>
 {% endblock %}
