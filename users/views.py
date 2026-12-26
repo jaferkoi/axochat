@@ -12,6 +12,10 @@ from users.forms import ProfileForm, SignUpForm
 from users.models import Profile
 
 
+def home(request):
+    return render(request, "home.html")
+
+
 def signup(request):
     if request.method == "POST":
         form = SignUpForm(request.POST)

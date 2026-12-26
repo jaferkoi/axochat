@@ -1,0 +1,266 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}AxoChat — мессенджер, который плавает к тебе навстречу{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{% static 'css/home.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<!-- ============================================================
+     HERO
+     ============================================================ -->
+<section class="hero">
+    <div class="row align-items-center g-4 g-lg-5">
+        <div class="col-lg-6 text-center text-lg-start">
+            <span class="hero-badge">
+                <span class="hero-badge-dot"></span>
+                AxoChat · живой мессенджер
+            </span>
+
+            <h1 class="hero-title">
+                Мессенджер, который
+                <span class="hero-title-accent">плавает к тебе навстречу</span>
+            </h1>
+
+            <p class="hero-subtitle">
+                Тёплое общение с друзьями в уютной аксолотлевой атмосфере:
+                быстрые сообщения, звонки и собственный цвет настроения.
+            </p>
+
+            <div class="hero-actions">
+                {% if user.is_authenticated %}
+                    {# TODO: заменить на {% url 'chat:home' %}, когда появится приложение chat #}
+                    <a href="/chat/" class="btn-axo">
+                        <i class="fas fa-comments"></i>Перейти в чат
+                    </a>
+                {% else %}
+                    <a href="{% url 'users:signup' %}" class="btn-axo">
+                        <i class="fas fa-rocket"></i>Начать общение
+                    </a>
+                    <a href="{% url 'users:login' %}" class="btn-ghost">
+                        Войти
+                    </a>
+                {% endif %}
+            </div>
+
+            <div class="hero-trust">
+                <span><i class="fas fa-bolt"></i>Быстро</span>
+                <span><i class="fas fa-lock"></i>Приватно</span>
+                <span><i class="fas fa-palette"></i>Свои темы</span>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="hero-illustration">
+                <div class="hero-glow" aria-hidden="true"></div>
+
+                <div class="float-bubble fb-1" aria-hidden="true">
+                    <i class="fas fa-comment-dots"></i>
+                </div>
+                <div class="float-bubble fb-2" aria-hidden="true">
+                    <i class="fas fa-heart"></i>
+                </div>
+                <div class="float-bubble fb-3" aria-hidden="true">
+                    <span class="typing-dots"><i></i><i></i><i></i></span>
+                </div>
+
+                <span class="float-dot fd-1" aria-hidden="true"></span>
+                <span class="float-dot fd-2" aria-hidden="true"></span>
+                <span class="float-dot fd-3" aria-hidden="true"></span>
+
+                <svg class="axo-svg" viewBox="0 0 480 480" fill="none"
+                     xmlns="http://www.w3.org/2000/svg" role="img"
+                     aria-label="Аксолотль AxoChat">
+                    <defs>
+                        <linearGradient id="axoBodyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color: var(--axo-primary)"/>
+                            <stop offset="100%" style="stop-color: var(--axo-dark)"/>
+                        </linearGradient>
+                    </defs>
+
+                    <!-- Хвост -->
+                    <path class="axo-tail" d="M330 370 Q390 390 410 450 Q375 425 320 405 Z"
+                          fill="url(#axoBodyGrad)" opacity="0.9"/>
+
+                    <!-- Жабры слева -->
+                    <g class="axo-gills axo-gills-left" fill="none" stroke-linecap="round">
+                        <path d="M135 185 Q75 145 30 95"/>
+                        <path d="M115 225 Q50 205 10 180"/>
+                        <path d="M125 265 Q65 265 25 255"/>
+                    </g>
+
+                    <!-- Жабры справа -->
+                    <g class="axo-gills axo-gills-right" fill="none" stroke-linecap="round">
+                        <path d="M345 185 Q405 145 450 95"/>
+                        <path d="M365 225 Q430 205 470 180"/>
+                        <path d="M355 265 Q415 265 455 255"/>
+                    </g>
+
+                    <!-- Тело -->
+                    <ellipse cx="240" cy="260" rx="125" ry="115" fill="url(#axoBodyGrad)"/>
+
+                    <!-- Блики на брюшке -->
+                    <ellipse cx="240" cy="290" rx="85" ry="70" fill="rgba(255,255,255,0.18)"/>
+
+                    <!-- Глаза -->
+                    <circle cx="195" cy="240" r="17" fill="#120f1c"/>
+                    <circle cx="285" cy="240" r="17" fill="#120f1c"/>
+                    <circle cx="200" cy="234" r="6" fill="#fff"/>
+                    <circle cx="290" cy="234" r="6" fill="#fff"/>
+                    <circle cx="191" cy="246" r="2.5" fill="#fff" opacity="0.7"/>
+                    <circle cx="281" cy="246" r="2.5" fill="#fff" opacity="0.7"/>
+
+                    <!-- Улыбка -->
+                    <path d="M210 290 Q240 315 270 290"
+                          stroke="#120f1c" stroke-width="5" stroke-linecap="round" fill="none"/>
+
+                    <!-- Румянец -->
+                    <ellipse cx="165" cy="285" rx="18" ry="10" fill="#ff8fab" opacity="0.6"/>
+                    <ellipse cx="315" cy="285" rx="18" ry="10" fill="#ff8fab" opacity="0.6"/>
+                </svg>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================================
+     ВОЗМОЖНОСТИ
+     ============================================================ -->
+<section class="features">
+    <div class="section-head">
+        <span class="eyebrow">Возможности</span>
+        <h2 class="section-title">Всё для тёплого общения</h2>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-12 col-md-6 col-lg-3">
+            <article class="card-axo feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-bolt"></i>
+                </div>
+                <h5 class="feature-title">Мгновенные сообщения</h5>
+                <p class="feature-text">
+                    Доставка в реальном времени — без задержек и перезагрузок.
+                </p>
+            </article>
+        </div>
+
+        <div class="col-12 col-md-6 col-lg-3">
+            <article class="card-axo feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-video"></i>
+                </div>
+                <h5 class="feature-title">Аудио и видео</h5>
+                <p class="feature-text">
+                    Звони голосом или видео — оставайся рядом, даже на расстоянии.
+                </p>
+            </article>
+        </div>
+
+        <div class="col-12 col-md-6 col-lg-3">
+            <article class="card-axo feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-palette"></i>
+                </div>
+                <h5 class="feature-title">Свои цветовые темы</h5>
+                <p class="feature-text">
+                    Выбери оттенок аксолотля — и весь интерфейс подстроится под настроение.
+                </p>
+            </article>
+        </div>
+
+        <div class="col-12 col-md-6 col-lg-3">
+            <article class="card-axo feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-feather"></i>
+                </div>
+                <h5 class="feature-title">Лёгкость и скорость</h5>
+                <p class="feature-text">
+                    Никаких лишних деталей: открывается быстро и работает плавно.
+                </p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================================
+     КАК ЭТО РАБОТАЕТ
+     ============================================================ -->
+<section class="steps">
+    <div class="section-head">
+        <span class="eyebrow">Как это работает</span>
+        <h2 class="section-title">Три шага до общения</h2>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-12 col-md-4">
+            <div class="step-card">
+                <span class="step-number">01</span>
+                <h5 class="step-title">Регистрация</h5>
+                <p class="step-text">
+                    Создай аккаунт за минуту — только имя и пароль.
+                </p>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-4">
+            <div class="step-card">
+                <span class="step-number">02</span>
+                <h5 class="step-title">Настрой аксолотля</h5>
+                <p class="step-text">
+                    Выбери цвет, добавь аватар и пару строк о себе.
+                </p>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-4">
+            <div class="step-card">
+                <span class="step-number">03</span>
+                <h5 class="step-title">Общайся</h5>
+                <p class="step-text">
+                    Пиши, звони и делись настроением с друзьями.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================================
+     CTA
+     ============================================================ -->
+<section class="cta-section">
+    <div class="cta-card">
+        <span class="cta-bubble cta-bubble-1" aria-hidden="true"></span>
+        <span class="cta-bubble cta-bubble-2" aria-hidden="true"></span>
+        <span class="cta-bubble cta-bubble-3" aria-hidden="true"></span>
+
+        <div class="cta-inner">
+            <h2 class="cta-title">Готов погрузиться?</h2>
+            <p class="cta-text">
+                Создай аккаунт за минуту и выбери цвет своего аксолотля.
+            </p>
+
+            <div class="cta-actions">
+                {% if user.is_authenticated %}
+                    <a href="/chat/" class="cta-btn">
+                        <i class="fas fa-comments"></i>Перейти в чат
+                    </a>
+                {% else %}
+                    <a href="{% url 'users:signup' %}" class="cta-btn">
+                        <i class="fas fa-user-plus"></i>Создать аккаунт
+                    </a>
+                {% endif %}
+            </div>
+
+            <div class="cta-trust">
+                <span>💜 Сделано с любовью</span>
+                <span>⚡ Без рекламы</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
