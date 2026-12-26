@@ -1,3 +1,7 @@
+/* ============================================================
+   AxoChat — базовые стили
+   ============================================================ */
+
 :root {
     --axo-primary: #9b7bf7;
     --axo-dark:    #7c5ce0;
@@ -170,10 +174,18 @@ main.container {
 }
 
 .navbar-collapse {
+    display: flex;
     align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex: 1 1 auto;
+    min-width: 0;
 }
 
+/* ---------- Центральная пилюля с индикатором ---------- */
+
 .nav-pill-center {
+    position: relative;
     display: flex;
     align-items: center;
     gap: .25rem;
@@ -181,10 +193,12 @@ main.container {
     background: var(--card);
     border: 1px solid var(--line);
     border-radius: var(--radius-pill);
-    margin: 0 auto;
+    flex: 0 0 auto;
 }
 
 .nav-pill-link {
+    position: relative;
+    z-index: 1;
     display: inline-flex;
     align-items: center;
     gap: .45rem;
@@ -193,23 +207,53 @@ main.container {
     color: var(--muted);
     font-weight: 600;
     font-size: .9rem;
-    transition: color .15s ease, background .15s ease;
+    white-space: nowrap;
+    transition: color .2s ease, background .2s ease;
 }
 .nav-pill-link:hover {
     color: var(--text);
     background: rgba(255, 255, 255, .04);
 }
-.nav-pill-link.active {
+.nav-pill-link i { font-size: .82rem; }
+
+/* Если индикатор активен — заливку рисует он, у ссылки её нет */
+.nav-pill-center.has-indicator .nav-pill-link.active {
+    background: transparent;
+    box-shadow: none;
+    color: var(--text);
+}
+
+/* Фолбэк, если JS не отработал */
+.nav-pill-center:not(.has-indicator) .nav-pill-link.active {
     color: var(--text);
     background: var(--axo-soft);
     box-shadow: inset 0 0 0 1px rgba(155, 123, 247, .25);
 }
-.nav-pill-link i { font-size: .82rem; }
+
+.nav-indicator {
+    position: absolute;
+    top: .3rem;
+    bottom: .3rem;
+    left: 0;
+    width: 0;
+    border-radius: var(--radius-pill);
+    background: var(--axo-soft);
+    box-shadow: inset 0 0 0 1px rgba(155, 123, 247, .28);
+    pointer-events: none;
+    z-index: 0;
+    transition: left .38s cubic-bezier(.4, 0, .2, 1),
+                width .38s cubic-bezier(.4, 0, .2, 1),
+                opacity .2s ease;
+}
+.nav-indicator.is-init { transition: none; }
+
+/* ---------- Правая группа ---------- */
 
 .nav-pill-right {
     display: flex;
     align-items: center;
     gap: .6rem;
+    flex: 0 0 auto;
 }
 
 .control-pill {
@@ -234,6 +278,24 @@ main.container {
     transform: translateY(-1px);
 }
 .control-pill i { color: var(--axo-primary); font-size: .9rem; }
+
+.control-pill-primary {
+    background: var(--axo-primary);
+    border-color: var(--axo-primary);
+    color: #fff;
+    box-shadow: 0 8px 18px -8px var(--axo-dark);
+}
+.control-pill-primary:hover {
+    background: var(--axo-dark);
+    border-color: var(--axo-dark);
+    color: #fff;
+}
+.control-pill-primary i { color: #fff; }
+
+.control-pill.is-current {
+    border-color: var(--axo-primary);
+    box-shadow: 0 0 0 2px var(--axo-glow);
+}
 
 /* ---------- Кнопки ---------- */
 
@@ -381,7 +443,6 @@ textarea.form-control {
 }
 .helptext ul { margin: .35rem 0 0; padding-left: 1.1rem; }
 
-/* Файловый инпут */
 input[type="file"] {
     width: 100%;
     padding: .55rem;
@@ -631,7 +692,9 @@ input[type="checkbox"] {
 .text-muted { color: var(--muted) !important; }
 hr { border-color: var(--line); opacity: 1; }
 
-/* ---------- Адаптив ---------- */
+/* ============================================================
+   Адаптив
+   ============================================================ */
 
 @media (max-width: 991.98px) {
     .navbar-collapse {
@@ -642,8 +705,11 @@ hr { border-color: var(--line); opacity: 1; }
         border-radius: 16px;
         display: flex;
         flex-direction: column;
+        align-items: stretch;
+        justify-content: flex-start;
         gap: .75rem;
     }
+
     .nav-pill-center {
         margin: 0;
         width: 100%;
@@ -651,9 +717,29 @@ hr { border-color: var(--line); opacity: 1; }
         background: transparent;
         border: 0;
         padding: 0;
+        gap: .25rem;
     }
-    .nav-pill-link { width: 100%; justify-content: center; }
-    .nav-pill-right { width: 100%; justify-content: center; flex-wrap: wrap; }
+
+    .nav-pill-link {
+        width: 100%;
+        justify-content: center;
+    }
+
+    /* В столбик индикатор не нужен */
+    .nav-indicator { display: none; }
+
+    /* Возвращаем обычную заливку активной ссылке */
+    .nav-pill-center.has-indicator .nav-pill-link.active {
+        background: var(--axo-soft);
+        box-shadow: inset 0 0 0 1px rgba(155, 123, 247, .25);
+        color: var(--text);
+    }
+
+    .nav-pill-right {
+        width: 100%;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
 }
 
 @media (max-width: 575.98px) {
