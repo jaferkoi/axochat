@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Мои чаты — AxoChat{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{% static 'css/chat.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="chat-page">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+
+            <!-- Форма подключения по имени -->
+            <div class="card-axo mb-4">
+                <div class="card-header-axo">
+                    <div class="eyebrow mb-1">Подключение</div>
+                    <h5 class="mb-0 fw-bold">Войти в комнату</h5>
+                </div>
+                <div class="card-body p-4">
+                    <form class="room-join-form chat-join-form" method="get" action="/chat/">
+                        <div class="room-join-input-wrap">
+                            <input
+                                type="text"
+                                name="room"
+                                class="room-join-input"
+                                placeholder="Имя комнаты, например test"
+                                autocomplete="off"
+                                maxlength="64"
+                                pattern="[^/\s]{1,64}"
+                                title="Буквы, цифры и символы без пробелов и /"
+                                autofocus
+                                required
+                            >
+                        </div>
+                        <button type="submit" class="btn-axo">
+                            <i class="fas fa-comments"></i>Подключиться
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Список комнат -->
+            <div class="card-axo mb-4">
+                <div class="card-header-axo">
+                    <div class="eyebrow mb-1">Комнаты</div>
+                    <h5 class="mb-0 fw-bold">Мои чаты</h5>
+                </div>
+                <div class="card-body p-4">
+                    {% if rooms %}
+                        <div class="room-list">
+                            {% for room in rooms %}
+                                <a class="room-item" href="{% url 'chat:room' room.name %}">
+                                    <span class="room-item-icon">{{ room.name|slice:":1" }}</span>
+                                    <span class="room-item-body">
+                                        <span class="room-item-name">{{ room.name }}</span>
+                                        <span class="room-item-meta">
+                                            создана {{ room.created_at|date:"d.m.Y H:i" }}
+                                        </span>
+                                    </span>
+                                    <i class="fas fa-arrow-right room-item-arrow"></i>
+                                </a>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="chat-empty">
+                            <i class="fas fa-comments"></i>
+                            Пока нет комнат.<br>
+                            Создай первую — в форме ниже.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Создать комнату -->
+            <div class="card-axo">
+                <div class="card-header-axo">
+                    <div class="eyebrow mb-1">Новая</div>
+                    <h5 class="mb-0 fw-bold">Создать комнату</h5>
+                </div>
+                <div class="card-body p-4">
+                    <form method="post" action="{% url 'chat:create_room' %}" class="room-join-form chat-join-form">
+                        {% csrf_token %}
+                        <div class="room-join-input-wrap">
+                            <input
+                                type="text"
+                                name="name"
+                                class="room-join-input"
+                                placeholder="Название комнаты, например test"
+                                autocomplete="off"
+                                maxlength="64"
+                                pattern="[^/\s]{1,64}"
+                                title="Буквы, цифры и символы без пробелов и /"
+                                required
+                            >
+                        </div>
+                        <button type="submit" class="btn-axo">
+                            <i class="fas fa-plus"></i>Создать
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

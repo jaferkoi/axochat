@@ -1,0 +1,252 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AxoChat — {{ name|default:"test" }}</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/chat.css' %}">
+
+    <script>
+        // Тема из localStorage — как в base.html
+        (function () {
+            var THEMES = {
+                violet: { primary: "#9b7bf7", dark: "#7c5ce0", soft: "rgba(155,123,247,.14)", glow: "rgba(155,123,247,.28)", bg: "#120f1c", bgDeep: "#0d0b14", card: "#191624", card2: "#201c30", input: "#211e2e", text: "#f3f1f9", muted: "#918ca3", line: "rgba(255,255,255,.08)", lineStrong: "rgba(255,255,255,.14)", orb2: "rgba(59,130,246,.14)" },
+                pink:   { primary: "#f472b6", dark: "#db2777", soft: "rgba(244,114,182,.14)", glow: "rgba(244,114,182,.28)", bg: "#180f16", bgDeep: "#120b11", card: "#211520", card2: "#2a1b29", input: "#2b1c2a", text: "#f9f1f6", muted: "#a38b9a", line: "rgba(255,255,255,.08)", lineStrong: "rgba(255,255,255,.14)", orb2: "rgba(251,113,133,.12)" },
+                cyan:   { primary: "#38bdf8", dark: "#0284c7", soft: "rgba(56,189,248,.14)", glow: "rgba(56,189,248,.28)", bg: "#0c1620", bgDeep: "#081017", card: "#12202e", card2: "#182a3b", input: "#192b3d", text: "#eef8ff", muted: "#8aa0b5", line: "rgba(255,255,255,.08)", lineStrong: "rgba(255,255,255,.14)", orb2: "rgba(124,92,224,.12)" },
+                amber:  { primary: "#fbbf24", dark: "#d97706", soft: "rgba(251,191,36,.14)", glow: "rgba(251,191,36,.28)", bg: "#1a140a", bgDeep: "#120e07", card: "#251c0f", card2: "#2f2415", input: "#302516", text: "#fff8e7", muted: "#b3a184", line: "rgba(255,255,255,.08)", lineStrong: "rgba(255,255,255,.14)", orb2: "rgba(244,114,182,.10)" },
+                emerald:{ primary: "#34d399", dark: "#059669", soft: "rgba(52,211,153,.14)", glow: "rgba(52,211,153,.28)", bg: "#0b1712", bgDeep: "#07110c", card: "#12241c", card2: "#182f25", input: "#193026", text: "#eafff6", muted: "#89a89a", line: "rgba(255,255,255,.08)", lineStrong: "rgba(255,255,255,.14)", orb2: "rgba(56,189,248,.10)" }
+            };
+            var name = localStorage.getItem("axo-theme") || "violet";
+            var t = THEMES[name] || THEMES.violet;
+            var s = document.documentElement.style;
+            s.setProperty("--axo-primary", t.primary);
+            s.setProperty("--axo-dark", t.dark);
+            s.setProperty("--axo-soft", t.soft);
+            s.setProperty("--axo-glow", t.glow);
+            s.setProperty("--orb-2", t.orb2);
+            s.setProperty("--bg", t.bg);
+            s.setProperty("--bg-deep", t.bgDeep);
+            s.setProperty("--card", t.card);
+            s.setProperty("--card-2", t.card2);
+            s.setProperty("--input-bg", t.input);
+            s.setProperty("--text", t.text);
+            s.setProperty("--muted", t.muted);
+            s.setProperty("--line", t.line);
+            s.setProperty("--line-strong", t.lineStrong);
+            document.documentElement.dataset.theme = name;
+        })();
+    </script>
+</head>
+<body class="chat-page-room">
+
+<header class="chat-top">
+    <a class="chat-back" href="/" title="На главную">
+        <i class="fas fa-arrow-left"></i>
+    </a>
+    <div class="chat-room-info">
+        <div class="chat-room-avatar">{{ name|default:"test"|slice:":1" }}</div>
+        <div style="min-width:0;">
+            <div class="chat-room-name">{{ name|default:"test" }}</div>
+            <div class="chat-status is-offline" id="status">
+                <span class="chat-status-dot"></span>
+                <span id="status-text">подключение…</span>
+            </div>
+        </div>
+    </div>
+</header>
+
+<div class="chat-log-wrap" id="log-wrap">
+    <div class="chat-log" id="log">
+        <div class="chat-empty" id="empty">
+            <i class="fas fa-comments"></i>
+            Пока ни одного сообщения.<br>Напиши первым!
+        </div>
+    </div>
+</div>
+
+<div class="chat-form-wrap">
+    <form class="chat-form" id="form" autocomplete="off">
+        <input class="chat-input" id="input" placeholder="Сообщение…" maxlength="2000" autocomplete="off">
+        <button class="chat-send" type="submit" id="send" title="Отправить">
+            <i class="fas fa-paper-plane"></i>
+        </button>
+    </form>
+</div>
+
+<script>
+    const roomName = "{{ name|default:'test'|escapejs }}";
+    const userName = "{{ user.username|escapejs }}";
+    const log = document.getElementById("log");
+    const emptyEl = document.getElementById("empty");
+    const wrap = document.getElementById("log-wrap");
+    const form = document.getElementById("form");
+    const input = document.getElementById("input");
+    const sendBtn = document.getElementById("send");
+    const statusEl = document.getElementById("status");
+    const statusText = document.getElementById("status-text");
+    const history = {{ history_json|safe }};
+
+    const clientId = Math.random().toString(36).slice(2) + Date.now().toString(36);
+
+    function setStatus(kind, text) {
+        statusEl.classList.remove("is-online", "is-offline");
+        statusEl.classList.add(kind === "online" ? "is-online" : "is-offline");
+        statusText.textContent = text;
+    }
+
+    function scrollToBottom() {
+        wrap.scrollTop = wrap.scrollHeight;
+    }
+
+    function formatTime() {
+        const d = new Date();
+        return d.getHours().toString().padStart(2, "0") + ":" +
+               d.getMinutes().toString().padStart(2, "0");
+    }
+
+    function addMessage(text, kind, user, avatarUrl) {
+        if (emptyEl) emptyEl.remove();
+
+        const wrapMsg = document.createElement("div");
+        wrapMsg.className = "msg-block " + (
+            kind === "own" ? "own" :
+            kind === "system" ? "system" : "other"
+        );
+
+        if (kind === "system") {
+            const div = document.createElement("div");
+            div.className = "msg msg-system";
+            const textNode = document.createElement("span");
+            textNode.textContent = text;
+            div.appendChild(textNode);
+            wrapMsg.appendChild(div);
+            log.appendChild(wrapMsg);
+            scrollToBottom();
+            return;
+        }
+
+        if (kind === "other") {
+            const avatarEl = document.createElement("div");
+            avatarEl.className = "msg-avatar";
+
+            if (avatarUrl) {
+                const img = document.createElement("img");
+                img.src = avatarUrl;
+                img.alt = user || "Аватар";
+                img.onerror = function () {
+                    avatarEl.textContent = (user || "?").slice(0, 1).toUpperCase();
+                    avatarEl.classList.add("msg-avatar-letter");
+                };
+                avatarEl.appendChild(img);
+            } else {
+                avatarEl.textContent = (user || "?").slice(0, 1).toUpperCase();
+                avatarEl.classList.add("msg-avatar-letter");
+            }
+
+            wrapMsg.appendChild(avatarEl);
+        }
+
+        const body = document.createElement("div");
+        body.className = "msg-body";
+
+        if (user && kind === "other") {
+            const name = document.createElement("div");
+            name.className = "msg-name";
+            name.textContent = user;
+            body.appendChild(name);
+        }
+
+        const div = document.createElement("div");
+        div.className = "msg " + (kind === "own" ? "msg-own" : "msg-other");
+
+        const textNode = document.createElement("span");
+        textNode.textContent = text;
+        div.appendChild(textNode);
+
+        const time = document.createElement("span");
+        time.className = "msg-time";
+        time.textContent = formatTime();
+        div.appendChild(time);
+
+        body.appendChild(div);
+        wrapMsg.appendChild(body);
+
+        log.appendChild(wrapMsg);
+        scrollToBottom();
+    }
+
+    function addSystem(text) {
+        addMessage(text, "system");
+    }
+
+    // История из БД
+    history.forEach(function (msg) {
+        addMessage(
+            msg.text,
+            msg.is_own ? "own" : "other",
+            msg.user,
+            msg.avatar
+        );
+    });
+
+    // WebSocket
+    let ws;
+    function connect() {
+        setStatus("offline", "подключение…");
+        const proto = location.protocol === "https:" ? "wss" : "ws";
+        ws = new WebSocket(`${proto}://${location.host}/ws/chat/${roomName}/`);
+
+        ws.onopen = () => setStatus("online", "в сети");
+
+        ws.onmessage = (e) => {
+            let data;
+            try { data = JSON.parse(e.data); }
+            catch (err) { addMessage(e.data, "other"); return; }
+
+            const text = data.message ?? "";
+            const isOwn = data.client_id && data.client_id === clientId;
+            if (isOwn) return;
+
+            addMessage(text, "other", data.user || "", data.avatar || "");
+        };
+
+        ws.onerror = () => setStatus("offline", "ошибка");
+        ws.onclose = () => {
+            setStatus("offline", "соединение закрыто");
+            addSystem("— соединение закрыто —");
+            setTimeout(connect, 2000);
+        };
+    }
+
+    connect();
+
+    form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const text = input.value.trim();
+        if (!text) return;
+        if (!ws || ws.readyState !== WebSocket.OPEN) {
+            addSystem("— нет соединения —");
+            return;
+        }
+        ws.send(JSON.stringify({ message: text, client_id: clientId }));
+        addMessage(text, "own", userName);
+        input.value = "";
+        input.focus();
+    });
+
+    input.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+            e.preventDefault();
+            form.requestSubmit();
+        }
+    });
+</script>
+</body>
+</html>

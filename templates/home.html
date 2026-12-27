@@ -32,10 +32,27 @@
 
             <div class="hero-actions">
                 {% if user.is_authenticated %}
-                    {# TODO: заменить на {% url 'chat:home' %}, когда появится приложение chat #}
-                    <a href="/chat/" class="btn-axo">
-                        <i class="fas fa-comments"></i>Перейти в чат
-                    </a>
+                    <form class="room-join-form" method="get" action="/chat/"
+                        id="room-join-form" aria-label="Подключиться к комнате">
+                        <div class="room-join-input-wrap">
+                            <input
+                                type="text"
+                                name="room"
+                                id="room-input"
+                                class="room-join-input"
+                                placeholder="Имя комнаты, например test"
+                                autocomplete="off"
+                                maxlength="64"
+                                pattern="[^/\s]{1,64}"
+                                title="Буквы, цифры и символы без пробелов и /"
+                                autofocus
+                                required
+                            >
+                        </div>
+                        <button type="submit" class="btn-axo">
+                            <i class="fas fa-comments"></i>Подключиться
+                        </button>
+                    </form>
                 {% else %}
                     <a href="{% url 'users:signup' %}" class="btn-axo">
                         <i class="fas fa-rocket"></i>Начать общение
@@ -240,13 +257,13 @@
         <div class="cta-inner">
             <h2 class="cta-title">Готов погрузиться?</h2>
             <p class="cta-text">
-                Создай аккаунт за минуту и выбери цвет своего аксолотля.
+                Погрузись в тёплое общение — без лишних кнопок.
             </p>
 
             <div class="cta-actions">
                 {% if user.is_authenticated %}
-                    <a href="/chat/" class="cta-btn">
-                        <i class="fas fa-comments"></i>Перейти в чат
+                    <a href="#room-join-form" class="cta-btn">
+                        <i class="fas fa-comments"></i>Перейти к чатам
                     </a>
                 {% else %}
                     <a href="{% url 'users:signup' %}" class="cta-btn">
@@ -262,5 +279,30 @@
         </div>
     </div>
 </section>
+
+<!-- Небольшой JS: обрезаем пробелы и фокусируем поле комнаты -->
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        var form = document.getElementById("room-join-form");
+        var input = document.getElementById("room-input");
+        if (!form || !input) return;
+
+        form.addEventListener("submit", function (e) {
+            var value = input.value.trim();
+            if (!value) {
+                e.preventDefault();
+                input.focus();
+                return;
+            }
+            input.value = value;
+        });
+
+        // Если пришли по якорю #room-join-form — сразу фокус в поле
+        if (location.hash === "#room-join-form") {
+            input.focus();
+            input.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+    });
+</script>
 
 {% endblock %}

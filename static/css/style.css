@@ -747,3 +747,7 @@ hr { border-color: var(--line); opacity: 1; }
     .brand-name { font-size: .98rem; }
     .auth-title { font-size: 1.4rem; }
 }
+
+#room-join-form {
+    scroll-margin-top: 300px;   /* высота sticky-навбара + запас */
+}

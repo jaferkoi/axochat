@@ -652,3 +652,68 @@
         animation: none !important;
     }
 }
+
+
+/* ============================================================
+   Форма подключения к комнате
+   ============================================================ */
+
+.room-join-form {
+    display: flex;
+    gap: .6rem;
+    flex-wrap: wrap;
+    align-items: center;
+    margin: 0;
+}
+
+.room-join-input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex: 1 1 260px;
+    min-width: 0;
+    background: var(--input-bg);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    transition: border-color .16s ease, box-shadow .16s ease;
+}
+.room-join-input-wrap:hover { border-color: var(--line-strong); }
+.room-join-input-wrap:focus-within {
+    border-color: var(--axo-primary);
+    box-shadow: 0 0 0 3px var(--axo-glow);
+}
+
+.room-join-input-wrap > i {
+    position: absolute;
+    left: 1rem;
+    color: var(--muted);
+    font-size: .88rem;
+    pointer-events: none;
+    transition: color .16s ease;
+}
+.room-join-input-wrap:focus-within > i { color: var(--axo-primary); }
+
+.room-join-input {
+    width: 100%;
+    padding: .85rem 1rem .85rem 2.5rem;
+    background: transparent;
+    border: 0;
+    color: var(--text);
+    font-family: inherit;
+    font-size: .95rem;
+    outline: none;
+    min-width: 0;
+}
+.room-join-input::placeholder { color: var(--muted); opacity: .7; }
+
+.room-join-form .btn-axo {
+    flex: 0 0 auto;
+    padding: .85rem 1.4rem;
+    font-size: .95rem;
+}
+
+@media (max-width: 575.98px) {
+    .room-join-form { width: 100%; }
+    .room-join-input-wrap { flex: 1 1 100%; }
+    .room-join-form .btn-axo { flex: 1 1 100%; }
+}
